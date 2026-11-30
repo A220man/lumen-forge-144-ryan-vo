@@ -94,7 +94,7 @@
     {
       "id": "playback",
       "title": "Video playback with mobile-friendly controls",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Video player loads and plays HLS/DASH streams",
         "Controls persist on mobile (no 3s auto-hide)",
@@ -104,7 +104,9 @@
       "implementation": [
         "backend/app/api/playback.py",
         "backend/tests/test_playback.py",
-        "frontend/src/api/playback.ts"
+        "frontend/src/api/playback.ts",
+        "frontend/src/PlaybackPlayer.tsx",
+        "frontend/src/PlaybackPage.tsx"
       ],
       "tests": [
         "backend/tests/test_playback.py"
