@@ -53,7 +53,7 @@ Tests: `backend/tests/test_sources.py`, `frontend/src/__tests__/App.test.tsx`
 
 ### playback — Video playback with mobile-friendly controls
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Video player loads and plays HLS/DASH streams
@@ -61,7 +61,7 @@ Acceptance:
 - Picture-in-picture support
 - Poster image displays with correct aspect ratio
 
-Implementation: `backend/app/api/playback.py`, `backend/tests/test_playback.py`, `frontend/src/api/playback.ts`
+Implementation: `backend/app/api/playback.py`, `backend/tests/test_playback.py`, `frontend/src/api/playback.ts`, `frontend/src/PlaybackPlayer.tsx`, `frontend/src/PlaybackPage.tsx`
 
 Tests: `backend/tests/test_playback.py`
 
