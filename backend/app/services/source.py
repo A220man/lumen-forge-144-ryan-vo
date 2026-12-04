@@ -11,6 +11,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.models.db import Source as SourceDB
 from app.models.source import Source, SourceCreate, SourceUpdate, SourceType, SourceTestResult
 
 
@@ -103,7 +104,7 @@ class SourceService:
         self.db = db
     
     async def create(self, source_data: SourceCreate) -> Source:
-        source = Source(
+        source = SourceDB(
             name=source_data.name,
             url=str(source_data.url),
             type=source_data.type,
@@ -120,7 +121,7 @@ class SourceService:
         return source
     
     async def get(self, source_id: int) -> Optional[Source]:
-        result = await self.db.execute(select(Source).where(Source.id == source_id))
+        result = await self.db.execute(select(SourceDB).where(SourceDB.id == source_id))
         return result.scalar_one_or_none()
     
     async def list(
@@ -131,26 +132,27 @@ class SourceService:
         enabled: Optional[bool] = None,
         search: Optional[str] = None,
     ) -> tuple[List[Source], int]:
-        query = select(Source)
-        count_query = select(func.count(Source.id))
+        query = select(SourceDB)
+        count_query = select(func.count(SourceDB.id))
         
         if category:
-            query = query.where(Source.category == category)
-            count_query = count_query.where(Source.category == category)
+            query = query.where(SourceDB.category == category)
+            count_query = count_query.where(SourceDB.category == category)
         if enabled is not None:
-            query = query.where(Source.enabled == enabled)
-            count_query = count_query.where(Source.enabled == enabled)
+            query = query.where(SourceDB.enabled == enabled)
+            count_query = count_query.where(SourceDB.enabled == enabled)
         if search:
             search_term = f"%{search}%"
-            query = query.where(
-                (Source.name.ilike(search_term)) | (Source.description.ilike(search_term))
+            search_clause = (
+                (SourceDB.name.ilike(search_term))
+                | (SourceDB.description.ilike(search_term))
+                | (SourceDB.category.ilike(search_term))
             )
-            count_query = count_query.where(
-                (Source.name.ilike(search_term)) | (Source.description.ilike(search_term))
-            )
+            query = query.where(search_clause)
+            count_query = count_query.where(search_clause)
         
         total = (await self.db.execute(count_query)).scalar_one()
-        query = query.order_by(Source.created_at.desc())
+        query = query.order_by(SourceDB.created_at.desc())
         query = query.offset((page - 1) * page_size).limit(page_size)
         
         result = await self.db.execute(query)
@@ -220,6 +222,6 @@ class SourceService:
     
     async def get_categories(self) -> List[str]:
         result = await self.db.execute(
-            select(Source.category).where(Source.category.isnot(None)).distinct()
+            select(SourceDB.category).where(SourceDB.category.isnot(None)).distinct()
         )
         return [c for c in result.scalars().all() if c]
