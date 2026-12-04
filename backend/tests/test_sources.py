@@ -117,3 +117,51 @@ class TestSourceValidation:
         assert SourceType.DASH.value == "dash"
         assert SourceType.MP4.value == "mp4"
         assert SourceType.OTHER.value == "other"
+
+
+class TestSourceSearch:
+    """Direct SourceService.list search behavior (bypasses HTTP auth)."""
+
+    async def test_search_matches_category(self):
+        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+        from app.db.session import Base
+        from app.services.source import SourceService
+
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:", future=True)
+        maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with maker() as session:
+            session.add_all(
+                [
+                    SourceModel(
+                        name="Alpha",
+                        url="https://example.com/a.m3u8",
+                        type=SourceType.HLS,
+                        category="news",
+                        description="first",
+                        enabled=True,
+                    ),
+                    SourceModel(
+                        name="Beta",
+                        url="https://example.com/b.m3u8",
+                        type=SourceType.HLS,
+                        category="sports",
+                        description="second",
+                        enabled=True,
+                    ),
+                ]
+            )
+            await session.commit()
+
+            service = SourceService(session)
+            # "news" appears only in the category field, not name/description.
+            items, total = await service.list(search="news")
+            assert total == 1
+            assert items[0].name == "Alpha"
+
+            # No match in any field.
+            items, total = await service.list(search="zzz")
+            assert total == 0
+            assert items == []
+        await engine.dispose()
