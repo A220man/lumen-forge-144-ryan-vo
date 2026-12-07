@@ -75,6 +75,17 @@ async def get_types():
     return [t.value for t in SourceType]
 
 
+@router.get("/export", response_model=dict)
+async def export_sources(
+    db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    """Export all source configurations as JSON."""
+    service = SourceService(db)
+    sources = await service.list(page=1, page_size=1000)
+    return {"sources": [source.model_dump() for source in sources[0]]}
+
+
 @router.get("/{source_id}", response_model=Source)
 async def get_source(
     source_id: int,
