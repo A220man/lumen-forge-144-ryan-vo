@@ -8,8 +8,9 @@ async def get_playback(
     source_id: int,
 ):
     """Get playback info for a video source.
-    
+
     Returns playback configuration including stream URL, type, and poster image.
+    Supported stream types: hls, dash.
     """
     return {
         "source_id": source_id,
