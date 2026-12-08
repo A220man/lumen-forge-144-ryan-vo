@@ -4,7 +4,6 @@ import { apiClient } from './api/client'
 import { authApi, UserInfo } from './api/auth'
 import Callback from './Callback'
 import { SourcesPage } from './Sources'
-import PlaybackPlayer from './PlaybackPlayer'
 
 interface HealthResponse {
   status: string
@@ -30,6 +29,7 @@ function Navigation({ user, onLogout }: { user: UserInfo | null; onLogout: () =>
           <Link to="/login" style={styles.navButton}>Login</Link>
         )}
       </div>
+    </nav>
   )
 }
 
@@ -202,7 +202,6 @@ function App() {
         <Route path="/" element={<AppContent />} />
         <Route path="/callback" element={<Callback />} />
         <Route path="/sources" element={<SourcesWrapper />} />
-        <Route path="/playback/:id" element={<PlaybackPlayer />} />
         <Route path="/login" element={<AppContent />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

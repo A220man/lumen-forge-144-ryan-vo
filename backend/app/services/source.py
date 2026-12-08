@@ -11,22 +11,29 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models.db import Source as SourceDB
 from app.models.source import Source, SourceCreate, SourceUpdate, SourceType, SourceTestResult
 
 
-def is_private_ip(ip: str) -> bool:
-    """Check whether an address is outside globally routable space.
+# Private IP ranges to block for SSRF protection
+PRIVATE_RANGES = [
+    ipaddress.IPv4Network("10.0.0.0/8"),
+    ipaddress.IPv4Network("172.16.0.0/12"),
+    ipaddress.IPv4Network("192.168.0.0/16"),
+    ipaddress.IPv4Network("127.0.0.0/8"),
+    ipaddress.IPv4Network("169.254.0.0/16"),
+    ipaddress.IPv6Network("::1/128"),
+    ipaddress.IPv6Network("fc00::/7"),
+    ipaddress.IPv6Network("fe80::/10"),
+]
 
-    Source fetches must only reach public addresses, so every non-global
-    address (private, loopback, link-local, CGNAT, documentation, multicast,
-    reserved) is treated as unsafe.
-    """
+
+def is_private_ip(ip: str) -> bool:
+    """Check if an IP address is in private/reserved ranges."""
     try:
         ip_obj = ipaddress.ip_address(ip)
+        return any(ip_obj in network for network in PRIVATE_RANGES)
     except ValueError:
         return True  # Invalid IP, treat as unsafe
-    return not ip_obj.is_global
 
 
 def resolve_hostname_safe(hostname: str) -> List[str]:
@@ -104,7 +111,7 @@ class SourceService:
         self.db = db
     
     async def create(self, source_data: SourceCreate) -> Source:
-        source = SourceDB(
+        source = Source(
             name=source_data.name,
             url=str(source_data.url),
             type=source_data.type,
@@ -121,7 +128,7 @@ class SourceService:
         return source
     
     async def get(self, source_id: int) -> Optional[Source]:
-        result = await self.db.execute(select(SourceDB).where(SourceDB.id == source_id))
+        result = await self.db.execute(select(Source).where(Source.id == source_id))
         return result.scalar_one_or_none()
     
     async def list(
@@ -132,27 +139,26 @@ class SourceService:
         enabled: Optional[bool] = None,
         search: Optional[str] = None,
     ) -> tuple[List[Source], int]:
-        query = select(SourceDB)
-        count_query = select(func.count(SourceDB.id))
+        query = select(Source)
+        count_query = select(func.count(Source.id))
         
         if category:
-            query = query.where(SourceDB.category == category)
-            count_query = count_query.where(SourceDB.category == category)
+            query = query.where(Source.category == category)
+            count_query = count_query.where(Source.category == category)
         if enabled is not None:
-            query = query.where(SourceDB.enabled == enabled)
-            count_query = count_query.where(SourceDB.enabled == enabled)
+            query = query.where(Source.enabled == enabled)
+            count_query = count_query.where(Source.enabled == enabled)
         if search:
             search_term = f"%{search}%"
-            search_clause = (
-                (SourceDB.name.ilike(search_term))
-                | (SourceDB.description.ilike(search_term))
-                | (SourceDB.category.ilike(search_term))
+            query = query.where(
+                (Source.name.ilike(search_term)) | (Source.description.ilike(search_term))
             )
-            query = query.where(search_clause)
-            count_query = count_query.where(search_clause)
+            count_query = count_query.where(
+                (Source.name.ilike(search_term)) | (Source.description.ilike(search_term))
+            )
         
         total = (await self.db.execute(count_query)).scalar_one()
-        query = query.order_by(SourceDB.created_at.desc())
+        query = query.order_by(Source.created_at.desc())
         query = query.offset((page - 1) * page_size).limit(page_size)
         
         result = await self.db.execute(query)
@@ -222,6 +228,6 @@ class SourceService:
     
     async def get_categories(self) -> List[str]:
         result = await self.db.execute(
-            select(SourceDB.category).where(SourceDB.category.isnot(None)).distinct()
+            select(Source.category).where(Source.category.isnot(None)).distinct()
         )
         return [c for c in result.scalars().all() if c]

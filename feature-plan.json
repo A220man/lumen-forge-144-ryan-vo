@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "search-browse",
+  "current_feature": "playback",
   "features": [
     {
       "id": "skeleton",
@@ -94,7 +94,7 @@
     {
       "id": "playback",
       "title": "Video playback with mobile-friendly controls",
-      "status": "done",
+      "status": "in_progress",
       "acceptance": [
         "Video player loads and plays HLS/DASH streams",
         "Controls persist on mobile (no 3s auto-hide)",
@@ -104,9 +104,7 @@
       "implementation": [
         "backend/app/api/playback.py",
         "backend/tests/test_playback.py",
-        "frontend/src/api/playback.ts",
-        "frontend/src/PlaybackPlayer.tsx",
-        "frontend/src/PlaybackPage.tsx"
+        "frontend/src/api/playback.ts"
       ],
       "tests": [
         "backend/tests/test_playback.py"

@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-search-browse
+playback
 
 ## Roadmap
 
@@ -53,7 +53,7 @@ Tests: `backend/tests/test_sources.py`, `frontend/src/__tests__/App.test.tsx`
 
 ### playback — Video playback with mobile-friendly controls
 
-Status: done
+Status: in_progress
 
 Acceptance:
 - Video player loads and plays HLS/DASH streams
@@ -61,7 +61,7 @@ Acceptance:
 - Picture-in-picture support
 - Poster image displays with correct aspect ratio
 
-Implementation: `backend/app/api/playback.py`, `backend/tests/test_playback.py`, `frontend/src/api/playback.ts`, `frontend/src/PlaybackPlayer.tsx`, `frontend/src/PlaybackPage.tsx`
+Implementation: `backend/app/api/playback.py`, `backend/tests/test_playback.py`, `frontend/src/api/playback.ts`
 
 Tests: `backend/tests/test_playback.py`
 
