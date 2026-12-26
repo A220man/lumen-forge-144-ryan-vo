@@ -69,3 +69,27 @@ async def test_playback_endpoint_unknown_source_fallback(client: AsyncClient):
     data = response.json()
     assert data["source_id"] == 42
     assert data["type"] in ("hls", "dash")
+
+@pytest.mark.asyncio
+async def test_playback_endpoint_returns_poster_aspect_ratio(client: AsyncClient):
+    """Verify the playback endpoint returns poster_aspect_ratio in the response."""
+    # Test known source (ID 1) has poster_aspect_ratio
+    response = await client.get("/api/playback/1")
+    assert response.status_code == 200
+    data = response.json()
+    assert "poster_aspect_ratio" in data
+    assert data["poster_aspect_ratio"] == "16:9"
+
+    # Test DASH source (ID 2) has poster_aspect_ratio
+    response = await client.get("/api/playback/2")
+    assert response.status_code == 200
+    data = response.json()
+    assert "poster_aspect_ratio" in data
+    assert data["poster_aspect_ratio"] == "16:9"
+
+    # Test unknown source fallback has poster_aspect_ratio as None
+    response = await client.get("/api/playback/9999")
+    assert response.status_code == 200
+    data = response.json()
+    assert "poster_aspect_ratio" in data
+    assert data["poster_aspect_ratio"] is None

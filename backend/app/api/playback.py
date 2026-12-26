@@ -11,6 +11,7 @@ _PLAYBACK_SOURCES: dict[int, dict] = {
         "url": "https://example.com/stream/1",
         "type": "hls",
         "poster_url": "https://example.com/poster/1.jpg",
+        "poster_aspect_ratio": "16:9",
     },
     2: {
         "source_id": 2,
@@ -18,6 +19,7 @@ _PLAYBACK_SOURCES: dict[int, dict] = {
         "url": "https://example.com/stream/2",
         "type": "dash",
         "poster_url": "https://example.com/poster/2.jpg",
+        "poster_aspect_ratio": "16:9",
     },
     3: {
         "source_id": 3,
@@ -25,6 +27,7 @@ _PLAYBACK_SOURCES: dict[int, dict] = {
         "url": "https://example.com/stream/3",
         "type": "hls",
         "poster_url": "https://example.com/poster/3.jpg",
+        "poster_aspect_ratio": "16:9",
     },
 }
 
@@ -51,4 +54,5 @@ async def get_playback(
         "url": f"https://example.com/stream/{source_id}",
         "type": "hls",
         "poster_url": f"https://example.com/poster/{source_id}.jpg",
+        "poster_aspect_ratio": None,
     }
