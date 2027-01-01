@@ -4,6 +4,7 @@ import { apiClient } from './api/client'
 import { authApi, UserInfo } from './api/auth'
 import Callback from './Callback'
 import { SourcesPage } from './Sources'
+import { VideoPlayer } from './VideoPlayer'
 
 interface HealthResponse {
   status: string
@@ -134,6 +135,13 @@ function AppContent() {
             </div>
           )}
         </section>
+
+        {/* Video playback section */}
+        <section style={styles.card}>
+          <h2>Video Playback</h2>
+          <p>Demo playback with HLS/DASH support and mobile-friendly controls.</p>
+          <VideoPlayer sourceId={1} autoPlay={false} />
+        </section>
       </main>
       <footer style={styles.footer}>
         <p>Ryan Vo | AI & Machine Learning</p>
@@ -205,7 +213,7 @@ function App() {
         <Route path="/login" element={<AppContent />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </BrowserTerminal>
   )
 }
 
